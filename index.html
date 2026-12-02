@@ -101,6 +101,9 @@ label.t{font-size:14px;color:var(--mut)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 .btn{margin-top:8px}
 .load{color:var(--on);text-align:center;padding:60px 0}
 .lis{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px}.say.big{width:76px;height:76px}.say.big svg{width:34px;height:34px}
+.ext{color:var(--mut);margin:2px 0 0;font-size:15px}
+.pf{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border-bottom:1px solid var(--rule)}.pf small{display:block;color:var(--mut);font-size:13px}.pf .acts{display:flex;gap:6px}
+.lvl{display:grid;gap:8px;margin:6px 0}.lvl label{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--rule);border-radius:12px;padding:12px;cursor:pointer}.lvl label:has(input:checked){border-color:var(--btn);background:var(--soft)}.lvl input{width:22px;height:22px;accent-color:var(--blue);margin-top:2px;flex:none}.lvl small{display:block;color:var(--mut);font-size:13px}
 .ws{margin-top:14px;padding-top:12px;border-top:1px dashed var(--rule)}.ws form{display:grid;gap:8px}
 .ws textarea{width:100%;min-height:76px;border-radius:10px;border:2px solid var(--rule);background:var(--card);padding:8px 12px;font:inherit;font-size:16px;color:inherit;text-align:left;resize:vertical}
 .wsm{font-size:14px;margin:6px 0 0}.wsm.ok{color:var(--ok)}.wsm.no{color:var(--red)}.ws .mini{justify-self:start}
@@ -130,24 +133,38 @@ label.t{font-size:14px;color:var(--mut)}
 {
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const INT=[0,1,3,7,14,30,90],LS='vocab.v1',HARD=2;
-const CAT={a:'אקדמי',f:'שוק ההון וכלכלה',g:'כללי מתקדם',b:'אנגלית עסקית',p:'ביטויים ו-phrasal verbs',m:'המילים שלי'};
-const POS={n:'noun',v:'verb',adj:'adjective',adv:'adverb',phr:'phrase'};
+const INT=[0,1,3,7,14,30,90],HARD=2,PK='vocab.profiles';
+const LEVELS={adv:{name:'מתקדמים',file:'words.json',cats:{a:'אקדמי',f:'שוק ההון וכלכלה',g:'כללי מתקדם',b:'אנגלית עסקית',p:'ביטויים ו-phrasal verbs',m:'המילים שלי'}},
+  basic:{name:'מתחילים',file:'words-basic.json',cats:{s:'בסיס ושיחה',q:'משפטים שימושיים',n:'מספרים וזמן',h:'אנשים, גוף ובריאות',f:'אוכל ומסעדה',t:'טיולים וחו"ל',v:'פעלים',a:'תארים',e:'בית ויומיום',d:'סדרות ורשתות',m:'המילים שלי'}}};
+let LV='adv',CAT=LEVELS.adv.cats,LS='vocab.v1',PROFS=null,PROF=null,profArm=null;
+const POS={n:'noun',v:'verb',adj:'adjective',adv:'adverb',phr:'phrase',pron:'pronoun',conj:'conjunction',prep:'preposition',num:'number'};
 const SPK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const canSay='speechSynthesis' in window;
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
-const fresh=()=>({v:1,upd:0,goal:10,cats:{a:1,f:1,g:1,b:1,p:1,m:1},p:{},x:{},custom:[],log:{},sent:{}});
+const fresh=()=>({v:1,upd:0,goal:10,cats:Object.fromEntries(Object.keys(CAT).map(k=>[k,1])),p:{},x:{},custom:[],log:{},sent:{}});
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const norm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[-\s]+/g,' ').trim();
+const norm=s=>String(s).toLowerCase().replace(/[’`]/g,"'").replace(/[?.!,"]/g,'').replace(/[-\s]+/g,' ').trim();
 let BASE=[],W=[],byId={},S=fresh(),view='home',sess=null,listQ='',listF='all',listN=150,openId=null,resetArm=false,setMsg='',instEv=null;
 
+const keyOf=id=>id==='main'?'vocab.v1':'vocab.p.'+id;
+function saveProfiles(){try{localStorage.setItem(PK,JSON.stringify(PROFS))}catch(e){}}
+function loadProfiles(){try{PROFS=JSON.parse(localStorage.getItem(PK))}catch(e){PROFS=null}
+  if(!PROFS||!Array.isArray(PROFS.list)||!PROFS.list.length){PROFS=null;let had=false;try{had=!!localStorage.getItem('vocab.v1')}catch(e){}
+    if(had){PROFS={cur:'main',list:[{id:'main',name:'נעם',lvl:'adv'}]};saveProfiles()}}}
+function useProfile(id){PROF=PROFS.list.find(x=>x.id===id)||PROFS.list[0];PROFS.cur=PROF.id;saveProfiles();
+  LV=PROF.lvl==='basic'?'basic':'adv';CAT=LEVELS[LV].cats;LS=keyOf(PROF.id);S=fresh();load();sess=null;view='home';listQ='';listF='all';openId=null;setMsg='';
+  BASE=[];W=[];app.innerHTML='<p class="load">טוען את רשימת המילים…</p>';
+  return fetch(LEVELS[LV].file).then(r=>r.json()).then(a=>{BASE=a.map(([w,p,h,e,c,s,t,r])=>({id:w.toLowerCase(),w,p,h,e,c,s:s||'',t:t||'',r:r||2}));buildWords();render()})
+    .catch(()=>{app.innerHTML='<p class="load">לא הצלחתי לטעון את רשימת המילים. בדוק חיבור ורענן.</p>'})}
+function addProfile(name,lvl){const id=PROFS?'p'+Date.now().toString(36):'main';const pr={id,name:name.trim().slice(0,20)||'פרופיל',lvl};
+  if(!PROFS)PROFS={cur:id,list:[]};PROFS.list.push(pr);saveProfiles();useProfile(id)}
 function adopt(s){const c=fresh().cats;S=Object.assign(fresh(),s);S.cats=Object.assign(c,s.cats||{});S.x=s.x||{};S.p=s.p||{};S.custom=s.custom||[];S.log=s.log||{};S.sent=s.sent||{}}
 function load(){try{const s=JSON.parse(localStorage.getItem(LS));if(s&&s.v===1)adopt(s)}catch(e){}}
 function save(){S.upd=Date.now();const L=lg();let k=0,w=0;for(const id in S.p){const v=S.p[id][0];if(v>=6)k++;else if(v>=0)w++}L.k=k;L.w=w;try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
-function buildWords(){W=BASE.concat(S.custom.map(c=>({id:'m:'+c.w.toLowerCase(),w:c.w,p:'',h:c.h,e:c.e||'',c:'m',s:''})));byId={};for(const x of W)byId[x.id]=x}
+function buildWords(){W=BASE.concat(S.custom.map(c=>({id:'m:'+c.w.toLowerCase(),w:c.w,p:'',h:c.h,e:c.e||'',c:'m',s:'',t:'',r:1})));byId={};for(const x of W)byId[x.id]=x}
 function lg(){const k=today();return S.log[k]||(S.log[k]={n:0,r:0,c:0})}
 function streak(){let d=today();const has=k=>S.log[k]&&(S.log[k].r||S.log[k].n);if(!has(d))d--;let n=0;while(has(d)){n++;d--}return n}
-function say(t,rate=.9){if(!canSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
+function say(t,rate){rate=rate||(LV==='basic'?.8:.9);if(!canSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=rate;speechSynthesis.speak(u)}catch(e){}}
 const sayBtn=w=>canSay?`<button class="say" data-a="say" data-w="${esc(w)}" aria-label="השמע הגייה">${SPK}</button>`:'';
 const isHard=id=>(S.x[id]||0)>=HARD&&S.p[id]&&S.p[id][0]>=0&&S.p[id][0]<6;
 const synLine=(x,e)=>x.s&&e&&e[0]>=4?`<p class="syn"><b>מילים נרדפות:</b> <span class="en">${esc(x.s)}</span></p>`:'';
@@ -168,12 +185,13 @@ function counts(){const t=today();let due=0,known=0,unseen=0,hard=0,lp=0;const b
   for(const x of W){const e=S.p[x.id];if(!e){if(S.cats[x.c])unseen++;continue}if(e[0]<0){known++;continue}box[e[0]<=1?0:e[0]-1]++;if(e[0]>=2)lp++;if(e[1]<=t)due++;if(isHard(x.id))hard++}
   return{due,known,unseen,box,hard,lp}}
 function pickNew(n,excl){const pool=W.filter(x=>!S.p[x.id]&&S.cats[x.c]&&!excl.has(x.id));
-  return pool.filter(x=>x.c==='m').concat(shuffle(pool.filter(x=>x.c!=='m'))).slice(0,n)}
+  const rest=shuffle(pool.filter(x=>x.c!=='m'));if(LV==='basic')rest.sort((a,b)=>a.r-b.r);return pool.filter(x=>x.c==='m').concat(rest).slice(0,n)}
 
 /* which exercise a card gets: choice first, typing only after several correct choices */
-const MODE=[null,'mche','mcen','type','cloze','type','cloze'];
-function modeOf(it){if(it.st==='listen')return'listen';if(it.st==='learn')return'mcen';if(it.st==='fix')return'mche';
-  const L=(S.p[it.id]||[1])[0];if(it.st==='drill')return L>=3?'type':'mche';return MODE[Math.max(1,Math.min(6,L))]}
+const MODE=[null,'mche','mcen','type','cloze','type','cloze'],MODEB=[null,'mcaud','mche','mcen','type','type','mcaud'];
+function modeOf(it){const B=LV==='basic';if(it.st==='listen')return B?'mcaud':'listen';if(it.st==='learn')return'mcen';if(it.st==='fix')return'mche';
+  const L=(S.p[it.id]||[1])[0];if(it.st==='drill')return L>=(B?4:3)?'type':'mche';
+  const m=(B?MODEB:MODE)[Math.max(1,Math.min(6,L))];return B&&m==='type'&&(byId[it.id]||{}).c==='q'?'mche':m}
 
 function start(kind){const t=today();let q=[];
   if(kind==='hard'){q=shuffle(W.filter(x=>isHard(x.id))).map(x=>({id:x.id,st:'drill'}))}
@@ -203,7 +221,7 @@ function gradeListen(ok){const L=lg();L.lr=(L.lr||0)+1;if(ok)L.lc=(L.lc||0)+1;se
 
 function check(it){const inp=$('#ty');if(!inp||sess.ans)return;const v=norm(inp.value);if(!v){inp.focus();return}
   const x=byId[it.id],goods=[norm(x.w)];if(it.cz)goods.push(norm(it.cz.ans));
-  let ok=goods.includes(v),typo=false;if(!ok&&v.length>=5&&goods.some(g=>lev(v,g)<=1)){ok=true;typo=true}
+  let ok=goods.includes(v),typo=false;if(!ok&&v.length>=(LV==='basic'?4:5)&&goods.some(g=>lev(v,g)<=1)){ok=true;typo=true}
   sess.ans={ok,typo,typed:inp.value.trim(),info:it.st==='listen'?gradeListen(ok):grade(it,ok)};render()}
 
 function act(a,el){const it=sess&&sess.q[sess.i];
@@ -212,7 +230,7 @@ function act(a,el){const it=sess&&sess.q[sess.i];
   else if(a==='say')say(el.dataset.w);
   else if(a==='got'){S.p[it.id]=[0,today()];lg().n++;sess.pq.push({id:it.id,st:'learn'});save();next()}
   else if(a==='know'){S.p[it.id]=[-1,0];const r=pickNew(1,new Set(sess.q.map(x=>x.id)));if(r.length)sess.q.push({id:r[0].id,st:'intro'});save();next()}
-  else if(a==='ans'&&!sess.ans){const k=+el.dataset.k;sess.ans={k,ok:it.o[k].id===it.id};sess.ans.info=grade(it,sess.ans.ok);render()}
+  else if(a==='ans'&&!sess.ans){const k=+el.dataset.k;sess.ans={k,ok:it.o[k].id===it.id};sess.ans.info=it.st==='listen'?gradeListen(sess.ans.ok):grade(it,sess.ans.ok);render()}
   else if(a==='chk')check(it);
   else if(a==='idk'&&!sess.ans){sess.ans={ok:false,typed:'',info:it.st==='listen'?gradeListen(false):grade(it,false)};render()}
   else if(a==='next')next();
@@ -225,6 +243,8 @@ function act(a,el){const it=sess&&sess.q[sess.i];
   else if(a==='del1'){const id=el.dataset.id;S.custom=S.custom.filter(c=>'m:'+c.w.toLowerCase()!==id);delete S.p[id];delete S.x[id];buildWords();openId=null;save();rows()}
   else if(a==='goal'){S.goal=Math.max(1,Math.min(50,S.goal+(+el.dataset.d)));save();render()}
   else if(a==='export')exportData();
+  else if(a==='usep'){profArm=null;useProfile(el.dataset.id);window.scrollTo(0,0)}
+  else if(a==='delp'){const id=el.dataset.id;if(profArm!==id){profArm=id;render();return}profArm=null;PROFS.list=PROFS.list.filter(x=>x.id!==id);try{localStorage.removeItem(keyOf(id))}catch(e){}saveProfiles();render()}
   else if(a==='import')$('#imp').click();
   else if(a==='install'&&instEv){instEv.prompt();instEv=null;render()}
   else if(a==='resetAll'){if(!resetArm){resetArm=true;render();return}adopt({goal:S.goal,cats:S.cats,custom:S.custom});resetArm=false;save();render()}
@@ -248,7 +268,7 @@ function copyClaude(id,el){const x=byId[id],s=S.sent[id];if(!s)return;
   try{navigator.clipboard.writeText(txt).then(done,()=>{fallbackCopy(txt);done()})}catch(e){fallbackCopy(txt);done()}}
 function fallbackCopy(t){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 
-function exportData(){const d=new Date(),name=`vocab-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+function exportData(){const d=new Date(),name=`vocab-backup-${(PROF&&PROF.id)||'main'}-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();setMsg='קובץ הגיבוי נשמר בהורדות.'}catch(e){setMsg='השמירה נכשלה.'}render()}
 $('#imp').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const s=JSON.parse(r.result);if(!s||s.v!==1||typeof s.p!=='object')throw 0;adopt(s);buildWords();save();setMsg='הגיבוי שוחזר בהצלחה.'}catch(err){setMsg='הקובץ לא נראה כמו גיבוי של האפליקציה.'}e.target.value='';render()};r.readAsText(f)});
@@ -264,7 +284,7 @@ function vHome(){const c=counts(),L=lg(),goal=S.goal,met=L.n>=goal,acc=L.r?Math.
   <div class="stats"><div><b>${L.n}/${goal}</b><span>מילים חדשות</span></div><div><b>${c.due}</b><span>לחזרה</span></div><div><b>${acc===null?'—':acc+'%'}</b><span>דיוק היום</span></div></div>
   <div class="bar"><i style="width:${Math.min(100,100*L.n/goal)}%"></i></div>${cta}</section>
   <section class="plain"><h2>קופסת הכרטיסים</h2><div class="boxv">${c.box.map((n,i)=>`<div class="slot${i===5?' done':''}"><span class="n">${n}</span><div class="pile"><i style="height:${n?8+92*Math.sqrt(n/mx):0}%"></i></div><span>${labels[i]}</span><small>${gaps[i]}</small></div>`).join('')}</div>
-  <p class="cap">שלבים 1–2: בחירה מ-4 אפשרויות · שלב 3 ו-5: הקלדה · שלב 4: השלמת משפט. טעות מחזירה לשלב 1.</p></section>
+  <p class="cap">${LV==='basic'?'שלב 1: שמיעה · שלבים 2–3: בחירה מ-4 אפשרויות · שלבים 4–5: הקלדה. טעות מחזירה לשלב 1.':'שלבים 1–2: בחירה מ-4 אפשרויות · שלב 3 ו-5: הקלדה · שלב 4: השלמת משפט. טעות מחזירה לשלב 1.'}</p></section>
   <p class="tot">${W.length} מילים ברשימה · ${c.unseen} עוד לא נלמדו · ${c.known} סימנת כמוכרות</p>`}
 
 function vSess(){const it=sess.q[sess.i],x=byId[it&&it.id];if(!x){sess.i++;if(sess.i>=sess.q.length)view='done';return view==='done'?vDone():vSess()}
@@ -272,15 +292,15 @@ function vSess(){const it=sess.q[sess.i],x=byId[it&&it.id];if(!x){sess.i++;if(se
   const tag=t=>`<div class="tag"><b>${t}</b><span>${CAT[x.c]}</span>${isHard(it.id)?'<em>קשה</em>':''}</div>`;
   if(it.st==='intro'){const ints=sess.q.filter(y=>y.st==='intro'&&!(S.p[y.id]&&S.p[y.id][0]<0));return head+`<section class="card">${tag(`מילה חדשה ${ints.indexOf(it)+1}/${ints.length}`)}
     <div class="word"><span class="en">${esc(x.w)}</span>${sayBtn(x.w)}</div>${x.p?`<div class="pos en">${POS[x.p]||''}</div>`:''}
-    <p class="mean">${esc(x.h)}</p>${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}
+    <p class="mean">${esc(x.h)}</p>${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}${x.t?`<p class="ext">${esc(x.t)}</p>`:''}
     <button class="btn" data-a="got">הבנתי, לתרגול</button><button class="btn alt" data-a="know">כבר מכיר אותה, דלג</button></section>`}
   if(!it.m){it.m=modeOf(it);if(it.m==='cloze'){it.cz=clozeOf(x);if(!it.cz)it.m='type'}it.lv=Math.min(5,Math.max(1,(e||[1])[0]));it.L0=(e||[0])[0]}
   const a=sess.ans,stl={learn:'תרגול המילים החדשות',review:`חזרה · שלב ${it.lv}`,fix:'תיקון',drill:'מילה קשה',listen:'שמיעה'}[it.st];
   const fb=a?`<div class="fb"><p class="res ${a.ok?'ok':'no'}">${a.ok?(a.typo?'נכון, עם טעות כתיב קטנה':'נכון'):'לא נכון'}</p>
-    <div class="word" style="font-size:24px;margin:0"><span class="en">${esc(x.w)}</span>${sayBtn(x.w)}</div><div>${esc(x.h)}</div>${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}${synLine(x,S.p[it.id])}<p class="lv">${a.info}</p>${a.ok&&it.st==='review'&&it.L0>=5?wsBlock(x):''}</div><button class="btn" data-a="next" id="nx">המשך</button>`:'';
+    <div class="word" style="font-size:24px;margin:0"><span class="en">${esc(x.w)}</span>${sayBtn(x.w)}</div><div>${esc(x.h)}</div>${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}${x.t?`<p class="ext">${esc(x.t)}</p>`:''}${synLine(x,S.p[it.id])}<p class="lv">${a.info}</p>${a.ok&&it.st==='review'&&it.L0>=5&&LV==='adv'?wsBlock(x):''}</div><button class="btn" data-a="next" id="nx">המשך</button>`:'';
   let body;
-  if(it.m==='mcen'||it.m==='mche'){const en=it.m==='mcen';if(!it.o)it.o=opts(it,en);
-    body=(en?`<p class="q">מה הפירוש?</p><div class="word"><span class="en">${esc(x.w)}</span></div>`:`<p class="q">איך אומרים באנגלית?</p><div class="word he">${esc(x.h)}</div>`)+
+  if(it.m==='mcen'||it.m==='mche'||it.m==='mcaud'){const en=it.m!=='mche';if(!it.o)it.o=opts(it,en);
+    body=(it.m==='mcaud'?`<p class="q">מה שמעת?</p><div class="lis"><button class="say big" data-a="say" data-w="${esc(x.w)}" aria-label="השמע שוב">${SPK}</button><button class="mini" data-a="slow" data-w="${esc(x.w)}">לאט</button></div>${a?`<div class="word"><span class="en">${esc(x.w)}</span></div>`:''}`:en?`<p class="q">מה הפירוש?</p><div class="word"><span class="en">${esc(x.w)}</span>${LV==='basic'?sayBtn(x.w):''}</div>`:`<p class="q">איך אומרים באנגלית?</p><div class="word he">${esc(x.h)}</div>`)+
       `<div class="opts">${it.o.map((y,k)=>{let cl='opt';if(a){if(y.id===it.id)cl+=' ok';else if(k===a.k)cl+=' no'}return `<button class="${cl}" data-a="ans" data-k="${k}"${a?' disabled':''}><i>${k+1}</i><span${en?'':' class="en"'}>${esc(en?y.h:y.w)}</span></button>`}).join('')}</div>`}
   else{const cz=it.m==='cloze'?it.cz:null,cls=a?(a.ok?'ok':'no'):'';
     body=(it.m==='listen'?`<p class="q">הקלד את המילה שאתה שומע</p><div class="lis"><button class="say big" data-a="say" data-w="${esc(x.w)}" aria-label="השמע שוב">${SPK}</button><button class="mini" data-a="slow" data-w="${esc(x.w)}">לאט</button>${x.e?`<button class="mini" data-a="say" data-w="${esc(x.e)}">בתוך משפט</button>`:''}</div><p class="hint">${esc(blank(x.w))}</p>`
@@ -315,7 +335,7 @@ function rows(){const box=$('#rows');if(!box)return;const q=listQ.trim().toLower
   box.innerHTML=`<p class="sync">${L.length} מילים</p><ul class="rows">${L.slice(0,listN).map(x=>{const e=S.p[x.id];
     return `<li><button class="row" data-a="row" data-id="${esc(x.id)}" aria-expanded="${openId===x.id}"><span class="en">${esc(x.w)}</span><span class="h">${esc(x.h)}</span>${stat(x.id)}</button>${openId===x.id?`<div class="det">
     <div>${CAT[x.c]}${x.p?` · <span class="en">${POS[x.p]}</span>`:''}${e&&e[0]>=0?` · חזרה ${e[1]<=t?'היום':'בעוד '+(e[1]-t)+' ימים'}`:''}${S.x[x.id]?` · ${S.x[x.id]} טעויות`:''}</div>${sayBtn(x.w)}
-    ${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}${synLine(x,e)}${e&&e[0]>=4?wsBlock(x):S.sent[x.id]?`<p class="ex en">${esc(S.sent[x.id])}</p>`:''}<div class="acts">${e?`<button data-a="reset1" data-id="${esc(x.id)}">${e[0]<0?'החזר ללימוד':'אפס התקדמות'}</button>`:''}
+    ${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}${synLine(x,e)}${x.t?`<p class="ext">${esc(x.t)}</p>`:''}${e&&e[0]>=4&&LV==='adv'?wsBlock(x):S.sent[x.id]?`<p class="ex en">${esc(S.sent[x.id])}</p>`:''}<div class="acts">${e?`<button data-a="reset1" data-id="${esc(x.id)}">${e[0]<0?'החזר ללימוד':'אפס התקדמות'}</button>`:''}
     ${!e||e[0]>=0?`<button data-a="known1" data-id="${esc(x.id)}">סמן כמוכרת</button>`:''}${x.c==='m'?`<button data-a="del1" data-id="${esc(x.id)}">מחק מילה</button>`:''}</div></div>`:''}</li>`}).join('')}</ul>
     ${L.length>listN?'<button class="btn alt" data-a="lmore">הצג עוד</button>':''}`}
 
@@ -343,8 +363,19 @@ function vStats(){const t=today(),c=counts(),lg_=d=>S.log[d]||{};
   <div class="legend"><span><i style="background:var(--ok)"></i>נכונות</span><span><i style="background:var(--red);opacity:.55"></i>שגויות</span></div></section>
   <section class="plain"><h2>דיוק לפי שבוע</h2>${wk.map(([d,r,cc])=>`<div class="wk"><span>מ-${lab(d)}</span><div class="bar"><i style="width:${r?100*cc/r:0}%"></i></div><b>${r?Math.round(100*cc/r)+'%':'—'}</b></div>`).join('')}</section>`}
 
+const lvlPick=(sel)=>`<div class="lvl" role="radiogroup" aria-label="רמת אנגלית">
+  <label><input type="radio" name="lv" value="basic"${sel==='basic'?' checked':''}><span><b>מתחילים</b><small>554 מילים ומשפטים בסיסיים לטיולים, שיחה, סדרות ורשתות. שמיעה ובחירה לפני הקלדה, עם תרגום לכל משפט.</small></span></label>
+  <label><input type="radio" name="lv" value="adv"${sel==='adv'?' checked':''}><span><b>מתקדמים</b><small>1,028 מילים: אקדמי, שוק ההון, אנגלית עסקית וביטויים.</small></span></label></div>`;
+function vOnb(){return `<section class="card"><div class="tag"><b>ברוכים הבאים</b></div><h2>מי מתרגל?</h2>
+  <form class="f" id="onb"><label class="t" for="pn">השם שלך</label><input type="text" id="pn" required maxlength="20" autocomplete="off">
+  <p class="q" style="margin:8px 0 0">רמת האנגלית שלך</p>${lvlPick('basic')}<button class="btn" type="submit">בואו נתחיל</button></form></section>`}
+function vProfiles(){return `<section class="plain"><h2>פרופילים</h2>
+  ${PROFS.list.map(x=>`<div class="pf"><span><b>${esc(x.name)}</b><small>${LEVELS[x.lvl==='basic'?'basic':'adv'].name}${x.id===PROF.id?' · פעיל עכשיו':''}</small></span><span class="acts">${x.id===PROF.id?'':`<button class="mini" data-a="usep" data-id="${esc(x.id)}">עבור</button>${x.id==='main'?'':`<button class="mini" data-a="delp" data-id="${esc(x.id)}">${profArm===x.id?'בטוח? מחק':'מחק'}</button>`}`}</span></div>`).join('')}
+  <details class="add" style="margin:10px 0 0"><summary>הוספת פרופיל</summary><form class="f" id="addp"><label class="t" for="pn2">שם</label><input type="text" id="pn2" required maxlength="20" autocomplete="off">${lvlPick('basic')}<button class="btn" type="submit">צור פרופיל</button></form></details>
+  <p class="sync">לכל פרופיל יש רשימת מילים והתקדמות משלו. בטלפון של מישהו אחר פשוט פותחים את הקישור ובוחרים רמה.</p></section>`}
+
 function vSet(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-  return `<section class="plain"><h2>הגדרות</h2>
+  return vProfiles()+`<section class="plain"><h2>הגדרות</h2>
   <div class="set"><span>יעד מילים חדשות ביום</span><div class="step"><button data-a="goal" data-d="-1" aria-label="פחות">−</button><output>${S.goal}</output><button data-a="goal" data-d="1" aria-label="יותר">+</button></div></div>
   <p class="sync">מילים חדשות מגיעות מהקטגוריות האלה (חזרות ממשיכות מכולן):</p>
   ${Object.entries(CAT).map(([k,t])=>`<label class="set"><span>${t} <small class="st">(${W.filter(x=>x.c===k).length})</small></span><input type="checkbox" data-cat="${k}"${S.cats[k]?' checked':''}></label>`).join('')}</section>
@@ -352,20 +383,21 @@ function vSet(){const standalone=matchMedia('(display-mode: standalone)').matche
   <div class="row2"><button class="btn" data-a="export">שמור גיבוי</button><button class="btn alt" data-a="import">שחזר מגיבוי</button></div>${setMsg?`<p class="msg" role="status">${esc(setMsg)}</p>`:''}
   ${standalone?'':instEv?'<button class="btn alt" data-a="install">התקן כאפליקציה</button>':'<p class="sync">כדי להוסיף אייקון למסך הבית: באייפון, שיתוף ← "הוסף למסך הבית"; באנדרואיד, תפריט ⋮ ← "התקן אפליקציה".</p>'}
   <button class="btn red" data-a="resetAll">${resetArm?'בטוח? לחץ שוב כדי למחוק את כל ההתקדמות':'איפוס כל ההתקדמות'}</button></section>
-  <section class="plain"><h2>איך זה עובד</h2><ol class="how"><li>כל יום ${S.goal} מילים חדשות, ואפשר לבקש עוד.</li><li>כל מילה עוברת 5 שלבים, וחוזרת אחרי יום, 3 ימים, שבוע, שבועיים וחודש.</li><li>שלבים 1–2 (וגם התרגול הראשון): בחירה מ-4 אפשרויות, בשני הכיוונים. שלבים 3 ו-5: הקלדת המילה באנגלית. שלב 4: השלמת משפט.</li><li>טעות מחזירה את המילה לשלב 1. מילה שטעית בה ${HARD} פעמים מסומנת כקשה, ויש לה תרגול נפרד.</li><li>מילים נרדפות מופיעות משלב 4. אחרי תשובה נכונה בשלב 5 אפשר לכתוב משפט משלך עם המילה. האפליקציה בודקת שהמילה מופיעה בו, ו"בדוק עם Claude" מעתיק אותו לבדיקת דקדוק.</li><li>תרגול שמיעה: האפליקציה משמיעה מילה שכבר למדת (שלב 2 ומעלה), ואתה מקליד אותה. התרגול לא משנה את השלב של המילה.</li><li>אחרי 5 תשובות נכונות ברצף המילה נלמדה, ונבדקת שוב פעם ב-3 חודשים.</li></ol></section>`}
+  ${LV==='basic'?`<section class="plain"><h2>איך זה עובד</h2><ol class="how"><li>כל יום ${S.goal} מילים חדשות. קודם רואים את כולן ברצף, עם הקראה ותרגום, ואז מתרגלים את כולן.</li><li>כל מילה עוברת 5 שלבים, וחוזרת אחרי יום, 3 ימים, שבוע, שבועיים וחודש.</li><li>שלב 1: שומעים את המילה ובוחרים פירוש. שלבים 2–3: בחירה מ-4 אפשרויות בשני הכיוונים. שלבים 4–5: מקלידים את המילה באנגלית, עם רמז לאות הראשונה.</li><li>טעות מחזירה את המילה לשלב 1. מילה שטעית בה ${HARD} פעמים מסומנת כקשה, ויש לה תרגול נפרד.</li><li>כפתור הרמקול משמיע את המילה, ו"לאט" משמיע אותה לאט.</li><li>אחרי 5 תשובות נכונות ברצף המילה נלמדה.</li></ol>`:`<section class="plain"><h2>איך זה עובד</h2><ol class="how"><li>כל יום ${S.goal} מילים חדשות, ואפשר לבקש עוד.</li><li>כל מילה עוברת 5 שלבים, וחוזרת אחרי יום, 3 ימים, שבוע, שבועיים וחודש.</li><li>שלבים 1–2 (וגם התרגול הראשון): בחירה מ-4 אפשרויות, בשני הכיוונים. שלבים 3 ו-5: הקלדת המילה באנגלית. שלב 4: השלמת משפט.</li><li>טעות מחזירה את המילה לשלב 1. מילה שטעית בה ${HARD} פעמים מסומנת כקשה, ויש לה תרגול נפרד.</li><li>מילים נרדפות מופיעות משלב 4. אחרי תשובה נכונה בשלב 5 אפשר לכתוב משפט משלך עם המילה. האפליקציה בודקת שהמילה מופיעה בו, ו"בדוק עם Claude" מעתיק אותו לבדיקת דקדוק.</li><li>תרגול שמיעה: האפליקציה משמיעה מילה שכבר למדת (שלב 2 ומעלה), ואתה מקליד אותה. התרגול לא משנה את השלב של המילה.</li><li>אחרי 5 תשובות נכונות ברצף המילה נלמדה, ונבדקת שוב פעם ב-3 חודשים.</li></ol>`}</section>`}
 
-function render(){if(view==='sess'&&!sess)view='home';const s=view==='sess';$('#tabs').style.display=s?'none':'';$('#top').style.display=s?'none':'';
-  const k=streak();$('#streak').textContent=k?`רצף: ${k} ${k===1?'יום':'ימים'}`:'';
+function render(){if(!PROF){$('#tabs').style.display='none';$('#streak').textContent='';app.innerHTML=vOnb();return}if(view==='sess'&&!sess)view='home';const s=view==='sess';$('#tabs').style.display=s?'none':'';$('#top').style.display=s?'none':'';
+  const k=streak();$('#streak').textContent=(PROF?PROF.name:'')+(PROF&&k?' · ':'')+(k?`רצף: ${k} ${k===1?'יום':'ימים'}`:'');
   for(const b of document.querySelectorAll('.tab'))b.toggleAttribute('aria-current',b.dataset.v===(view==='done'?'home':view)),b.getAttribute('aria-current')===''&&b.setAttribute('aria-current','page');
   app.innerHTML=view==='home'?vHome():view==='sess'?vSess():view==='done'?vDone():view==='list'?vList():view==='stats'?vStats():vSet();
-  if(view==='sess'&&sess&&!sess.ans){const it=sess.q[sess.i];if(it&&it.m==='listen'&&!it.played){it.played=1;say(byId[it.id].w)}}
+  if(view==='sess'&&sess&&!sess.ans){const it=sess.q[sess.i];if(it&&(it.m==='listen'||it.m==='mcaud'||(it.st==='intro'&&LV==='basic'))&&!it.played){it.played=1;say(byId[it.id].w)}}
   if(view==='list')rows();const nx=$('#nx'),ty=$('#ty');if(nx)nx.focus({preventScroll:true});else if(ty&&!ty.readOnly)ty.focus({preventScroll:true})}
 
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a,b)});
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;view=b.dataset.v;resetArm=false;setMsg='';render();window.scrollTo(0,0)});
 app.addEventListener('input',e=>{if(e.target.id==='lq'){listQ=e.target.value;listN=150;rows()}});
 app.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.cat;if(k){S.cats[k]=e.target.checked?1:0;save()}});
-app.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.f==='ty'){check(sess.q[sess.i]);return}if(e.target.dataset.f==='ws'){saveSentence(e.target.dataset.id,e.target.querySelector('textarea').value);return}if(e.target.id!=='addf')return;
+app.addEventListener('submit',e=>{e.preventDefault();if(e.target.dataset.f==='ty'){check(sess.q[sess.i]);return}if(e.target.dataset.f==='ws'){saveSentence(e.target.dataset.id,e.target.querySelector('textarea').value);return}if(e.target.id==='onb'||e.target.id==='addp'){const f=e.target,n=f.querySelector('input[type=text]').value.trim(),l=(f.querySelector('input[name=lv]:checked')||{}).value||'basic';if(n)addProfile(n,l);window.scrollTo(0,0);return}
+  if(e.target.id!=='addf')return;
   const w=$('#aw').value.trim(),h=$('#ah').value.trim(),ex=$('#ae').value.trim(),m=$('#addmsg');if(!w||!h)return;
   if(byId['m:'+w.toLowerCase()]||byId[w.toLowerCase()]){m.textContent='המילה כבר ברשימה.';return}
   S.custom.push({w,h,e:ex});buildWords();save();e.target.reset();m.textContent=`"${w}" נוספה ותופיע בתרגול הבא.`;rows()});
@@ -377,9 +409,8 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
-load();
-fetch('words.json').then(r=>r.json()).then(a=>{BASE=a.map(([w,p,h,e,c,s])=>({id:w.toLowerCase(),w,p,h,e,c,s:s||''}));buildWords();render()})
-  .catch(()=>{app.innerHTML='<p class="load">לא הצלחתי לטעון את רשימת המילים. בדוק חיבור ורענן.</p>'});
+loadProfiles();
+if(PROFS)useProfile(PROFS.cur);else render();
 }
 </script>
 </body>
