@@ -180,9 +180,9 @@ function start(kind){const t=today();let q=[];
   else if(kind==='listen'){q=shuffle(W.filter(x=>{const e=S.p[x.id];return e&&e[0]>=2})).slice(0,10).map(x=>({id:x.id,st:'listen'}))}
   else{const R=shuffle(W.filter(x=>{const e=S.p[x.id];return e&&e[0]>=0&&e[1]<=t})).map(x=>({id:x.id,st:S.p[x.id][0]===0?'learn':'review'}));
     const N=pickNew(kind==='more'?10:Math.max(0,S.goal-lg().n),new Set()).map(x=>({id:x.id,st:'intro'}));
-    let i=0,j=0;while(i<R.length||j<N.length){for(let k=0;k<2&&i<R.length;k++)q.push(R[i++]);if(j<N.length)q.push(N[j++])}}
+    q=R.concat(N)}
   if(!q.length){render();return}
-  sess={q,i:0,ans:null,ok:0,tot:0,nw:0,kind};view='sess';render()}
+  sess={q,i:0,ans:null,ok:0,tot:0,nw:0,kind,pq:[]};view='sess';render()}
 const ins=(it,off)=>sess.q.splice(Math.min(sess.q.length,sess.i+off),0,it);
 
 function opts(it,en){const x=byId[it.id],key=en?'h':'w',used=new Set([norm(x[key])]),out=[x];
@@ -210,7 +210,7 @@ function act(a,el){const it=sess&&sess.q[sess.i];
   if(a==='start')start('due');else if(a==='more')start('more');else if(a==='hard')start('hard');else if(a==='listen')start('listen');
   else if(a==='slow')say(el.dataset.w,.55);else if(a==='claude')copyClaude(el.dataset.id,el);
   else if(a==='say')say(el.dataset.w);
-  else if(a==='got'){S.p[it.id]=[0,today()];lg().n++;ins({id:it.id,st:'learn'},3);save();next()}
+  else if(a==='got'){S.p[it.id]=[0,today()];lg().n++;sess.pq.push({id:it.id,st:'learn'});save();next()}
   else if(a==='know'){S.p[it.id]=[-1,0];const r=pickNew(1,new Set(sess.q.map(x=>x.id)));if(r.length)sess.q.push({id:r[0].id,st:'intro'});save();next()}
   else if(a==='ans'&&!sess.ans){const k=+el.dataset.k;sess.ans={k,ok:it.o[k].id===it.id};sess.ans.info=grade(it,sess.ans.ok);render()}
   else if(a==='chk')check(it);
@@ -229,7 +229,7 @@ function act(a,el){const it=sess&&sess.q[sess.i];
   else if(a==='install'&&instEv){instEv.prompt();instEv=null;render()}
   else if(a==='resetAll'){if(!resetArm){resetArm=true;render();return}adopt({goal:S.goal,cats:S.cats,custom:S.custom});resetArm=false;save();render()}
 }
-function next(){sess.ans=null;sess.i++;if(sess.i>=sess.q.length)view='done';render();window.scrollTo(0,0)}
+function next(){sess.ans=null;sess.i++;const cur=sess.q[sess.i];if(sess.pq.length&&(!cur||cur.st!=='intro')){sess.q.splice(sess.i,0,...shuffle(sess.pq));sess.pq=[]}if(sess.i>=sess.q.length)view='done';render();window.scrollTo(0,0)}
 
 let wsMsg={};
 function wsBlock(x){const s=S.sent[x.id]||'',m=wsMsg[x.id];
@@ -270,12 +270,12 @@ function vHome(){const c=counts(),L=lg(),goal=S.goal,met=L.n>=goal,acc=L.r?Math.
 function vSess(){const it=sess.q[sess.i],x=byId[it&&it.id];if(!x){sess.i++;if(sess.i>=sess.q.length)view='done';return view==='done'?vDone():vSess()}
   const e=S.p[it.id],head=`<div class="prog"><button class="x" data-a="quit" aria-label="יציאה">×</button><div class="bar"><i style="width:${100*sess.i/sess.q.length}%"></i></div><span>${sess.i+1}/${sess.q.length}</span></div>`;
   const tag=t=>`<div class="tag"><b>${t}</b><span>${CAT[x.c]}</span>${isHard(it.id)?'<em>קשה</em>':''}</div>`;
-  if(it.st==='intro')return head+`<section class="card">${tag('מילה חדשה')}
+  if(it.st==='intro'){const ints=sess.q.filter(y=>y.st==='intro'&&!(S.p[y.id]&&S.p[y.id][0]<0));return head+`<section class="card">${tag(`מילה חדשה ${ints.indexOf(it)+1}/${ints.length}`)}
     <div class="word"><span class="en">${esc(x.w)}</span>${sayBtn(x.w)}</div>${x.p?`<div class="pos en">${POS[x.p]||''}</div>`:''}
     <p class="mean">${esc(x.h)}</p>${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}
-    <button class="btn" data-a="got">הבנתי, לתרגול</button><button class="btn alt" data-a="know">כבר מכיר אותה, דלג</button></section>`;
+    <button class="btn" data-a="got">הבנתי, לתרגול</button><button class="btn alt" data-a="know">כבר מכיר אותה, דלג</button></section>`}
   if(!it.m){it.m=modeOf(it);if(it.m==='cloze'){it.cz=clozeOf(x);if(!it.cz)it.m='type'}it.lv=Math.min(5,Math.max(1,(e||[1])[0]));it.L0=(e||[0])[0]}
-  const a=sess.ans,stl={learn:'תרגול ראשון',review:`חזרה · שלב ${it.lv}`,fix:'תיקון',drill:'מילה קשה',listen:'שמיעה'}[it.st];
+  const a=sess.ans,stl={learn:'תרגול המילים החדשות',review:`חזרה · שלב ${it.lv}`,fix:'תיקון',drill:'מילה קשה',listen:'שמיעה'}[it.st];
   const fb=a?`<div class="fb"><p class="res ${a.ok?'ok':'no'}">${a.ok?(a.typo?'נכון, עם טעות כתיב קטנה':'נכון'):'לא נכון'}</p>
     <div class="word" style="font-size:24px;margin:0"><span class="en">${esc(x.w)}</span>${sayBtn(x.w)}</div><div>${esc(x.h)}</div>${x.e?`<p class="ex en">${esc(x.e)}</p>`:''}${synLine(x,S.p[it.id])}<p class="lv">${a.info}</p>${a.ok&&it.st==='review'&&it.L0>=5?wsBlock(x):''}</div><button class="btn" data-a="next" id="nx">המשך</button>`:'';
   let body;
