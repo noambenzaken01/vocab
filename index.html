@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>אוצר מילים</title>
-<meta name="theme-color" content="#1f3fd1">
+<meta name="theme-color" content="#13203d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="אוצר מילים">
@@ -12,38 +12,38 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, focused study tool; one card at a time.
-   IDEA: a Leitner index-card box — ruled white cards with a red head line, moved compartment by compartment.
-   PICTURE: the live study card itself; on the home screen, the card box drawn with real pile heights.
-   COLOUR and TYPE: ballpoint cobalt ground, white index cards, red-ink accent; Secular One for headwords, Rubik for text.
+   IDEA: the app icon's world — a fine book on a navy desk: warm ivory pages, gold rules and gilt accents.
+   PICTURE: the live study card itself; on the home screen, the Leitner card box drawn with real pile heights.
+   COLOUR and TYPE: deep navy ground, ivory cards, gold accent (from the logo); Frank Ruhl Libre for titles and headwords, Rubik for text.
    LAYOUT: one phone-width column, bottom tab bar, cards stacked; content sets height. */
-:root{color-scheme:light dark;--bg:light-dark(#1f3fd1,#0a1236);--card:light-dark(#fff,#141d4a);--ink:light-dark(#141a33,#e9edff);--mut:light-dark(#5b6480,#9ea9d8);--rule:light-dark(#dde6fb,#212d68);--blue:light-dark(#1f3fd1,#8299ff);--red:light-dark(#e3342f,#ff6b5e);--ok:light-dark(#0d7d43,#4fdc93);--okbg:light-dark(#e2f5e9,#113b2b);--nobg:light-dark(#fde6e4,#4b1a24);--soft:light-dark(#eef2fd,#1b2558);--on:#fff;--btn:light-dark(#1f3fd1,#3d5cf5)}
+:root{color-scheme:light dark;--bg:light-dark(#13203d,#0a1120);--glow:light-dark(#2a3f75,#17264a);--card:light-dark(#fffdf7,#16213b);--ink:light-dark(#18213a,#ece6d6);--mut:light-dark(#6b6f7d,#a5abbd);--rule:light-dark(#efe7d4,#243150);--blue:light-dark(#1c2d55,#dcbd6e);--gold:#c9a24a;--goldt:light-dark(#9a7425,#dcbd6e);--red:light-dark(#c4362c,#ff7b6c);--ok:light-dark(#1f7a4b,#61d39b);--okbg:light-dark(#e5f4ea,#123828);--nobg:light-dark(#fbe7e3,#47202a);--soft:light-dark(#f5efe1,#1f2a47);--on:#f5efe0;--btn:light-dark(#1c2d55,#dcbd6e)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 55% at 15% 0%,var(--glow) 0%,transparent 62%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:16px 16px 104px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--on);padding:4px 2px 14px}
-.top h1{font:400 32px/1.05 'Secular One',Rubik,sans-serif;margin:0}
-.top span{font-size:14px;opacity:.9}
-.card{background:var(--card);border-radius:16px;box-shadow:0 14px 34px rgba(0,0,30,.28);position:relative;padding:62px 20px 20px;margin-bottom:16px;background-image:repeating-linear-gradient(to bottom,transparent 0 33px,var(--rule) 33px 34px);background-position:0 54px;background-repeat:no-repeat;background-size:100% calc(100% - 54px)}
-.card::before{content:"";position:absolute;inset-inline:0;top:46px;height:2px;background:var(--red)}
+.top h1{font:700 30px/1.05 'Frank Ruhl Libre',Rubik,serif;margin:0;display:flex;align-items:center;gap:10px}.top h1 img{width:40px;height:40px;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.top span{font-size:14px;color:var(--gold)}
+.card{background:var(--card);border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(201,162,74,.35);position:relative;padding:62px 20px 20px;margin-bottom:16px;background-image:repeating-linear-gradient(to bottom,transparent 0 33px,var(--rule) 33px 34px);background-position:0 54px;background-repeat:no-repeat;background-size:100% calc(100% - 54px)}
+.card::before{content:"";position:absolute;inset-inline:0;top:46px;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 12%,var(--gold) 88%,transparent)}
 .tag{position:absolute;top:14px;inset-inline-start:20px;inset-inline-end:20px;font-size:14px;color:var(--mut);display:flex;gap:8px;align-items:center}
-.tag b{color:var(--red);font-weight:500}.tag em{margin-inline-start:auto;font-style:normal;font-size:12px;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:0 8px}
-.plain{background:var(--card);border-radius:16px;padding:18px 18px 20px;margin-bottom:16px;box-shadow:0 14px 34px rgba(0,0,30,.22)}
-h2{font:400 22px/1.2 'Secular One',Rubik,sans-serif;margin:0 0 10px}
+.tag b{color:var(--goldt);font-weight:500}.tag em{margin-inline-start:auto;font-style:normal;font-size:12px;border:1px solid var(--red);color:var(--red);border-radius:10px;padding:0 8px}
+.plain{background:var(--card);border-radius:16px;padding:18px 18px 20px;margin-bottom:16px;box-shadow:0 16px 40px rgba(0,0,0,.3),inset 0 0 0 1px rgba(201,162,74,.25)}
+h2{font:700 23px/1.2 'Frank Ruhl Libre',Rubik,serif;margin:0 0 10px}
 .en{direction:ltr;unicode-bidi:isolate}
-.word{font:400 clamp(34px,9vw,46px)/1.05 'Secular One',Rubik,sans-serif;margin:6px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.word{font:700 clamp(34px,9vw,46px)/1.05 'Frank Ruhl Libre',Rubik,serif;margin:6px 0 4px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .word.he{font-size:clamp(26px,7vw,34px)}
 .pos{color:var(--mut);font-size:14px}
 .mean{font-size:22px;font-weight:500;margin:10px 0 2px}
 .ex{color:var(--mut);font-style:italic;margin:6px 0 0;text-align:left}
 .syn{font-size:14px;margin:8px 0 0;color:var(--ink)}.syn b{color:var(--mut);font-weight:500}
 .say{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--blue);cursor:pointer;display:inline-grid;place-items:center;flex:none}
-.btn{display:block;width:100%;min-height:52px;border-radius:12px;border:0;font-weight:700;font-size:17px;cursor:pointer;margin-top:12px;background:var(--btn);color:#fff}
-.btn.alt{background:var(--soft);color:var(--blue)}.btn.red{background:var(--red)}
-.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.say:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{display:block;width:100%;min-height:52px;border-radius:12px;border:0;font-weight:700;font-size:17px;cursor:pointer;margin-top:12px;background:linear-gradient(180deg,#dcbb6b,#b98c34);color:#13203d;box-shadow:0 2px 0 rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.alt{background:var(--soft);color:var(--blue);box-shadow:inset 0 0 0 1px var(--rule)}.btn.red{background:var(--red);color:#fff}
+.btn:focus-visible,.opt:focus-visible,.chip:focus-visible,.say:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .q{font-size:15px;color:var(--mut);margin:0 0 4px}
 .opts{display:grid;gap:10px;margin-top:16px}
 .opt{min-height:54px;border-radius:12px;border:2px solid var(--rule);background:var(--card);text-align:start;padding:10px 14px;font-size:17px;cursor:pointer;display:flex;gap:12px;align-items:center}
@@ -51,18 +51,18 @@ h2{font:400 22px/1.2 'Secular One',Rubik,sans-serif;margin:0 0 10px}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.no{border-color:var(--red);background:var(--nobg)}
 .opt:disabled{cursor:default}
 .hint{font-size:15px;color:var(--mut);margin:8px 0 0;direction:ltr;text-align:left;letter-spacing:2px}
-.cloze{font-size:20px;line-height:1.5;text-align:left;margin:8px 0}.cloze u{text-decoration:none;border-bottom:3px solid var(--red);padding:0 6px;color:var(--red);font-weight:700}
+.cloze{font-size:20px;line-height:1.5;text-align:left;margin:8px 0}.cloze u{text-decoration:none;border-bottom:3px solid var(--gold);padding:0 6px;color:var(--goldt);font-weight:700}
 .typ{display:flex;gap:8px;margin-top:14px}.typ input{flex:1;text-align:left;font-size:18px!important}
 .typ input.ok{border-color:var(--ok)!important;background:var(--okbg)}.typ input.no{border-color:var(--red)!important;background:var(--nobg)}
 .fb{margin-top:16px;padding:14px;border-radius:12px;background:var(--soft)}
 .fb .res{font-weight:700;margin:0 0 4px}.fb .res.ok{color:var(--ok)}.fb .res.no{color:var(--red)}
 .fb .lv{font-size:14px;color:var(--mut);margin:6px 0 0}
 .prog{display:flex;align-items:center;gap:12px;color:var(--on);margin-bottom:14px}
-.prog .bar{flex:1;background:rgba(255,255,255,.25)}.prog .bar i{background:#fff}
-.x{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer;flex:none}
-.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--red);border-radius:8px;transition:width .4s}
+.prog .bar{flex:1;background:rgba(255,255,255,.18)}.prog .bar i{background:var(--gold)}
+.x{width:44px;height:44px;border-radius:50%;border:1px solid rgba(201,162,74,.5);background:rgba(255,255,255,.08);color:var(--on);font-size:22px;cursor:pointer;flex:none}
+.bar{height:8px;border-radius:8px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#b98c34,#dcbb6b);border-radius:8px;transition:width .4s}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
-.stats b{display:block;font:400 30px/1.1 'Secular One',Rubik,sans-serif;white-space:nowrap}
+.stats b{display:block;font:700 30px/1.1 'Frank Ruhl Libre',Rubik,serif;white-space:nowrap}
 .stats span{font-size:13px;color:var(--mut)}
 .msg{margin:12px 0 0;color:var(--ok);font-weight:500}
 .boxv{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;align-items:end;background:var(--soft);border-radius:12px;padding:12px 8px 8px}
@@ -70,17 +70,17 @@ h2{font:400 22px/1.2 'Secular One',Rubik,sans-serif;margin:0 0 10px}
 .slot .n{font-weight:700;font-size:15px}
 .pile{width:100%;height:110px;display:flex;align-items:flex-end;border-bottom:3px solid var(--blue)}
 .pile i{display:block;width:100%;border-radius:4px 4px 0 0;background:repeating-linear-gradient(to bottom,var(--card) 0 3px,var(--rule) 3px 4px);border:1px solid var(--rule);border-bottom:0;transition:height .5s}
-.slot.done .pile i{background:repeating-linear-gradient(to bottom,var(--okbg) 0 3px,var(--ok) 3px 4px);border-color:var(--ok)}
+.slot.done .pile i{background:repeating-linear-gradient(to bottom,#f3e2b3 0 3px,var(--gold) 3px 4px);border-color:var(--gold)}
 .slot small{color:var(--mut);font-size:12px;white-space:nowrap}
 .cap{font-size:14px;color:var(--mut);margin:10px 0 0}
-.tot{color:var(--on);font-size:14px;text-align:center;opacity:.9}
-.tabs{position:fixed;inset-inline:0;bottom:0;background:var(--card);display:flex;justify-content:center;box-shadow:0 -6px 20px rgba(0,0,30,.2);padding-bottom:env(safe-area-inset-bottom)}
-.tab{flex:1;max-width:186px;min-height:60px;border:0;background:none;cursor:pointer;font-size:15px;color:var(--mut);border-top:3px solid transparent}
-.tab[aria-current=page]{color:var(--blue);border-top-color:var(--red);font-weight:700}
+.tot{color:var(--on);font-size:14px;text-align:center;opacity:.75}
+.tabs{position:fixed;inset-inline:0;bottom:0;background:#0e1830;display:flex;justify-content:center;box-shadow:0 -6px 20px rgba(0,0,0,.3);border-top:1px solid rgba(201,162,74,.35);padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;max-width:150px;min-height:60px;border:0;background:none;cursor:pointer;font-size:15px;color:#9aa3ba;border-top:3px solid transparent}
+.tab[aria-current=page]{color:#e3c57a;border-top-color:var(--gold);font-weight:700}
 input[type=search],input[type=text]{width:100%;min-height:48px;border-radius:10px;border:2px solid var(--rule);background:var(--card);padding:8px 12px;font-size:16px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
 .chip{flex:none;min-height:40px;border-radius:20px;border:2px solid var(--rule);background:var(--card);padding:4px 14px;cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.chip[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--card)}
 .rows{list-style:none;margin:8px 0 0;padding:0}.rows li{border-bottom:1px solid var(--rule)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:10px;align-items:center;width:100%;min-height:52px;border:0;background:none;cursor:pointer;text-align:start;padding:6px 2px}
 .row .en{font-weight:700;text-align:left}
@@ -108,7 +108,7 @@ label.t{font-size:14px;color:var(--mut)}
 .ws textarea{width:100%;min-height:76px;border-radius:10px;border:2px solid var(--rule);background:var(--card);padding:8px 12px;font:inherit;font-size:16px;color:inherit;text-align:left;resize:vertical}
 .wsm{font-size:14px;margin:6px 0 0}.wsm.ok{color:var(--ok)}.wsm.no{color:var(--red)}.ws .mini{justify-self:start}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tiles div{background:var(--soft);border-radius:12px;padding:10px 12px}
-.tiles b{display:block;font:400 28px/1.1 'Secular One',Rubik,sans-serif}.tiles span{font-size:13px;color:var(--mut)}
+.tiles b{display:block;font:700 28px/1.1 'Frank Ruhl Libre',Rubik,serif}.tiles span{font-size:13px;color:var(--mut)}
 .chart{width:100%;height:auto;display:block;direction:ltr}.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:6px;flex-wrap:wrap}.legend i{display:inline-block;width:12px;height:4px;border-radius:2px;margin-inline-end:6px;vertical-align:middle}
 .bars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:120px;direction:ltr;border-bottom:2px solid var(--rule)}
 .bars div{display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden;min-height:0}.bars u{display:block;background:var(--ok)}.bars s{display:block;background:var(--red);opacity:.55}
@@ -119,7 +119,7 @@ label.t{font-size:14px;color:var(--mut)}
 </head>
 <body>
 <div class="wrap">
-<header class="top" id="top"><h1>אוצר מילים</h1><span id="streak"></span></header>
+<header class="top" id="top"><h1><img src="icons/icon-192.png" alt="">אוצר מילים</h1><span id="streak"></span></header>
 <main id="app"><p class="load">טוען את רשימת המילים…</p></main>
 </div>
 <nav class="tabs" id="tabs">
